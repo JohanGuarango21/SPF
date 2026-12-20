@@ -86,8 +86,6 @@ def create_graph(size):
 
     return graph
 
-
-# Repeat the comparison on several graphs of each size
 random.seed(377)
 runs = 5
 
