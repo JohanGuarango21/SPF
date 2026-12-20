@@ -51,7 +51,7 @@ def find_path(parents, start, destination):
     else:
         return []
 
-print("Available Locations: A, B, C, D, E, F")
+print("Available Locations:", ", ".join(graph))
 
 start = input("Enter starting location: ").strip().upper()
 destination = input("Enter destination: ").strip().upper()
