@@ -6,21 +6,27 @@ import time
 
 def dijkstra_heap(graph, start):
     distances = {}
+
     for location in graph:
         distances[location] = float("inf")
+
     distances[start] = 0
     queue = [(0, start)]
 
     while queue:
         current_distance, current = heapq.heappop(queue)
+
         if current_distance > distances[current]:
             continue
+
         for neighbor in graph[current]:
             weight = graph[current][neighbor]
             new_distance = current_distance + weight
+
             if new_distance < distances[neighbor]:
                 distances[neighbor] = new_distance
                 heapq.heappush(queue, (new_distance, neighbor))
+
     return distances
 
 
@@ -81,22 +87,45 @@ def create_graph(size):
     return graph
 
 
-print("Size | Heap Time (seconds) | Array Time (seconds)")
+# Repeat the comparison on several graphs of each size
+random.seed(377)
+runs = 5
 
-for size in [10, 100, 1000]:
-    graph = create_graph(size)
+print("Size | Heap (ms) | Array (ms) | Speedup")
 
-    start_time = time.perf_counter()
-    heap_result = dijkstra_heap(graph, 0)
-    heap_time = time.perf_counter() - start_time
+for size in [10, 100, 1000, 2000]:
+    heap_total = 0
+    array_total = 0
+    edge_total = 0
+    same = True
 
-    start_time = time.perf_counter()
-    array_result = dijkstra_array(graph, 0)
-    array_time = time.perf_counter() - start_time
+    for i in range(runs):
+        graph = create_graph(size)
 
-    print(size, "|", round(heap_time, 6), "|", round(array_time, 6))
+        for location in graph:
+            edge_total += len(graph[location])
 
-    if heap_result == array_result:
+        start_time = time.perf_counter()
+        heap_result = dijkstra_heap(graph, 0)
+        heap_total += time.perf_counter() - start_time
+
+        start_time = time.perf_counter()
+        array_result = dijkstra_array(graph, 0)
+        array_total += time.perf_counter() - start_time
+
+        if heap_result != array_result:
+            same = False
+
+    heap_avg = heap_total / runs * 1000
+    array_avg = array_total / runs * 1000
+
+    print(size, "|", round(heap_avg, 6), "|",
+          round(array_avg, 6), "|",
+          round(array_avg / heap_avg, 2))
+
+    print("Mean roads:", edge_total / (2 * runs))
+
+    if same:
         print("Both algorithms gave the same distances.")
     else:
         print("Results do not match!")
